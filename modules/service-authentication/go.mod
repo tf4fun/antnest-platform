@@ -6,7 +6,7 @@ toolchain go1.27.1
 
 require (
 	github.com/go-jose/go-jose/v4 v4.1.8
-	github.com/jackc/pgx/v5 v5.11.0
+	github.com/jackc/pgx/v5 v5.12.0
 )
 
 require (
