@@ -402,18 +402,17 @@ describe("ACP v2 agent mapping", () => {
       application: createApplication({ createSession }),
     });
     await acp.client().connectWith(initializedAgent, async (context) => {
-      await context.request(acp.methods.agent.initialize, {
-        protocolVersion: acp.PROTOCOL_VERSION,
-        info: { name: "test-client", version: "1.0.0" },
+      const initialize = () =>
+        context.request(acp.methods.agent.initialize, {
+          protocolVersion: acp.PROTOCOL_VERSION,
+          info: { name: "test-client", version: "1.0.0" },
+        });
+      const initial = await initialize();
+      await expect(initialize()).resolves.toEqual(initial);
+      await context.request(acp.methods.agent.session.list, {});
+      await expect(Promise.resolve().then(initialize)).rejects.toMatchObject({
+        code: -32600,
       });
-      await expect(
-        Promise.resolve().then(() =>
-          context.request(acp.methods.agent.initialize, {
-            protocolVersion: acp.PROTOCOL_VERSION,
-            info: { name: "test-client", version: "1.0.0" },
-          }),
-        ),
-      ).rejects.toMatchObject({ code: -32600 });
     });
   });
 
