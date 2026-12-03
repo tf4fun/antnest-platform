@@ -649,66 +649,23 @@ describe("AgentAcpHttpServer", () => {
     },
   );
 
-  it("serves a mixed v2 request and notification batch", async () => {
-    const application = applicationPort();
-    application.listSessions = vi.fn<AcpApplicationPort["listSessions"]>(() =>
-      Promise.resolve({
-        sessions: [{ sessionId: "session-1", cwd: "/workspace" }],
-      }),
-    );
-    const cancelRun = vi.fn<AcpApplicationPort["cancelRun"]>(() =>
-      Promise.resolve(),
-    );
-    application.cancelRun = cancelRun;
-    server = new AgentAcpHttpServer({
-      authentication: testAuthentication(),
-      application,
-      ready: vi.fn(() => Promise.resolve(true)),
-      maxWebSocketPayloadBytes: 64 * 1024,
-    });
-    await server.listen("127.0.0.1", 0);
-    const socket = await openRawWebSocket(server, "/v2/acp");
-    await initializeRaw(socket, 2);
-
-    await expect(
-      sendJsonAndRead(socket, [
-        {
-          jsonrpc: "2.0",
-          id: 10,
-          method: "session/list",
-          params: {},
-        },
-        {
-          jsonrpc: "2.0",
-          method: "session/cancel",
-          params: { sessionId: "session-1" },
-        },
-      ]),
-    ).resolves.toEqual([
-      {
-        jsonrpc: "2.0",
-        id: 10,
-        result: {
-          sessions: [{ sessionId: "session-1", cwd: "/workspace" }],
-        },
-      },
-    ]);
-    await vi.waitFor(() => expect(cancelRun).toHaveBeenCalledOnce());
-    socket.close();
-  });
-
-  it("rejects v2 initialize when it is mixed into a batch", async () => {
-    server = new AgentAcpHttpServer({
-      authentication: testAuthentication(),
-      application: applicationPort(),
-      ready: vi.fn(() => Promise.resolve(true)),
-      maxWebSocketPayloadBytes: 64 * 1024,
-    });
-    await server.listen("127.0.0.1", 0);
-    const socket = await openRawWebSocket(server, "/v2/acp");
-
-    const response = await sendJsonAndRead(socket, [
-      {
+  it.each([false, true])(
+    "rejects v2 arrays without dispatch and keeps the connection usable (initialized=%s)",
+    async (initialized) => {
+      const application = applicationPort();
+      const sessions = [{ sessionId: "session-1", cwd: "/workspace" as const }];
+      application.listSessions = vi.fn<AcpApplicationPort["listSessions"]>(() =>
+        Promise.resolve({ sessions }),
+      );
+      server = new AgentAcpHttpServer({
+        authentication: testAuthentication(),
+        application,
+        ready: vi.fn(() => Promise.resolve(true)),
+        maxWebSocketPayloadBytes: 64 * 1024,
+      });
+      await server.listen("127.0.0.1", 0);
+      const socket = await openRawWebSocket(server, "/v2/acp");
+      const initialize = {
         jsonrpc: "2.0",
         id: 1,
         method: "initialize",
@@ -716,37 +673,55 @@ describe("AgentAcpHttpServer", () => {
           protocolVersion: acpV2.PROTOCOL_VERSION,
           info: { name: "test-client", version: "1.0.0" },
         },
-      },
-      {
+      };
+      const list = {
         jsonrpc: "2.0",
-        id: 2,
+        id: 10,
         method: "session/list",
         params: {},
-      },
-    ]);
-
-    expect(response).toEqual([
-      {
+      };
+      const cancel = {
         jsonrpc: "2.0",
-        id: 1,
-        error: {
-          code: -32600,
-          message: "Invalid request",
-          data: "ACP v2 initialize must be the only entry in its batch",
-        },
-      },
-      {
-        jsonrpc: "2.0",
-        id: 2,
-        error: {
-          code: -32600,
-          message: "Invalid request",
-          data: "ACP v2 connection must be initialized before 'session/list'",
-        },
-      },
-    ]);
-    socket.close();
-  });
+        method: "session/cancel",
+        params: { sessionId: "session-1" },
+      };
+      try {
+        if (initialized) await initializeRaw(socket, 2);
+        for (const batch of [
+          [],
+          [list],
+          initialized ? [list, cancel] : [initialize, list],
+        ]) {
+          await expect(sendJsonAndRead(socket, batch)).resolves.toEqual({
+            jsonrpc: "2.0",
+            id: null,
+            error: {
+              code: -32600,
+              message: "Invalid request: JSON-RPC batches are not supported",
+            },
+          });
+        }
+        if (!initialized) {
+          await expect(sendJsonAndRead(socket, list)).resolves.toMatchObject({
+            id: list.id,
+            error: { code: -32600 },
+          });
+          await initializeRaw(socket, 2);
+        }
+        expect(application.listSessions).not.toHaveBeenCalled();
+        expect(application.cancelRun).not.toHaveBeenCalled();
+        await expect(sendJsonAndRead(socket, list)).resolves.toEqual({
+          jsonrpc: "2.0",
+          id: list.id,
+          result: { sessions },
+        });
+        expect(application.listSessions).toHaveBeenCalledOnce();
+        expect(application.cancelRun).not.toHaveBeenCalled();
+      } finally {
+        socket.close();
+      }
+    },
+  );
 
   it("sends the v2 Prompt acknowledgement before every Run update on the wire", async () => {
     const application: OutputApplication = {

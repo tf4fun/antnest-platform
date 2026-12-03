@@ -164,7 +164,7 @@ and NES surfaces are not excluded as one group.
 | V2-COST-01    | Reported/estimated known cost persists and replays without private receipts or double counting                        | `acp-cost.postgres.test.ts`                                         | Service-covered |
 | V2-INFO-01    | Session metadata uses persisted current values for live observers, restart/resume and fork                            | `acp-session-info.postgres.test.ts`, session-output unit tests      | Service-covered |
 | V2-MCP-01     | No client MCP capability advertised; nonempty inputs reject across new/resume/fork                                    | adapter + PostgreSQL MCP input tests                                | Service-covered |
-| V2-BATCH-01   | WireStream accepts valid batches and preserves per-entry JSON-RPC responses.                                          | mixed request/notification raw-wire test                            | Covered         |
+| V2-BATCH-01   | SDK 2.4 rejects every array with one invalid-request response (code `-32600`, null ID) and runs no entries.           | empty, singleton and mixed raw-wire array tests                     | Covered         |
 
 The only standardized v2 replay cursor in SDK `1.5.0` is `start`. Other values
 are extension cursors whose documented safe behavior is preservation or
@@ -189,7 +189,7 @@ cancellation is carried by `session/cancel` and is mandatory for this service.
 | HTTP-02 | Foreign/revised binding rejection, DELETE cleanup, capacity and idle expiry with active SSE preserved.              | `http-stream.test.ts`                             | Covered         |
 | HTTP-03 | PostgreSQL Prompt/Tool/cancel/load, active Run reconnect, HTTP-to-WebSocket recovery and foreign Session isolation. | `acp-http.postgres.test.ts`                       | Service-covered |
 | WIRE-08 | JSON-RPC IDs are preserved and unknown methods return `-32601`.                                                     | both version raw-wire tests                       | Covered         |
-| WIRE-09 | v2 initialize is the only item in its batch.                                                                        | raw-wire batch rejection test                     | Covered         |
+| WIRE-09 | A batched v2 initialize leaves the connection uninitialized. A subsequent standalone initialize succeeds.           | raw-wire batch rejection test                     | Covered         |
 | WIRE-10 | ACP `_meta` trace context reaches application/model/MCP spans.                                                      | telemetry unit tests                              | Layer-covered   |
 | WIRE-11 | Public and peer WebSockets ping on the configured interval and terminate without a matching pong in two intervals.  | `websocket-liveness.test.ts`                      | Layer-covered   |
 
