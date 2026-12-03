@@ -143,15 +143,14 @@ pub mod schemas {
     }
 
     pub fn validator(reference: &str) -> jsonschema::Validator {
-        let mut options = jsonschema::options();
+        let mut registry = jsonschema::Registry::new();
         for (_key, document) in documents() {
             let id = document["$id"].as_str().unwrap().to_owned();
-            options = options.with_resource(
-                id,
-                jsonschema::Resource::from_contents(document.clone()).unwrap(),
-            );
+            registry = registry.add(id, document.clone()).unwrap();
         }
-        options
+        let registry = registry.prepare().unwrap();
+        jsonschema::options()
+            .with_registry(&registry)
             .build(&serde_json::json!({"$ref": absolute(reference)}))
             .unwrap()
     }

@@ -268,7 +268,9 @@ impl UdpNetwork {
         peer: Peer,
     ) -> Result<Self, NetworkSessionError> {
         let socket = connect_management_udp(address)?;
-        let tun = Arc::new(AsyncFd::new(tun).map_err(local_error)?);
+        // SAFETY: AsyncFd owns the TUN File and its stable descriptor until deregistration.
+        let tun = unsafe { AsyncFd::register(tun) }.map_err(local_error)?;
+        let tun = Arc::new(tun);
         Ok(Self {
             peer,
             socket,

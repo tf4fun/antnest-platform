@@ -30,7 +30,8 @@ async fn network_session_emits_start_and_completion_events() {
         socket: tokio::net::UdpSocket::from_std(socket).expect("async UDP socket"),
         mtu: 64,
         tun: Arc::new(
-            tokio::io::unix::AsyncFd::new(std::fs::File::from(reader))
+            // SAFETY: The moved File owns the pipe descriptor for the registration lifetime.
+            unsafe { tokio::io::unix::AsyncFd::register(std::fs::File::from(reader)) }
                 .expect("registered TUN stand-in"),
         ),
         tunnel_ipv4: Ipv4Addr::new(100, 64, 0, 2),
