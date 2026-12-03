@@ -232,10 +232,7 @@
       "MessageTooLargeError",
       "createHttpStream"
     ],
-    "ws-client": [
-      "MemoryAcpCookieStore",
-      "createWebSocketStream"
-    ],
+    "ws-client": ["MemoryAcpCookieStore", "createWebSocketStream"],
     "server": [
       "AcpServer",
       "DEFAULT_MAX_BUFFERED_BYTES",
