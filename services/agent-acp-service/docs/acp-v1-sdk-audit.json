@@ -1,11 +1,11 @@
 {
   "auditedAt": null,
-  "schemaReviewedAt": "2026-11-02",
+  "schemaReviewedAt": "2026-12-03",
   "previousSdkAuditedAt": "2026-09-26",
   "previousSdkBaselineCommit": "c286fd287462aa00953ec92366d2cff4b0d8ac6d",
-  "authority": "SDK 2.0.2 explicit unstable v1 public schema; schema inventory review only, not a new full behavioral audit",
-  "sdkVersion": "2.0.2",
-  "sdkRelease": "https://github.com/agentclientprotocol/typescript-sdk/releases/tag/v2.0.2",
+  "authority": "SDK 2.4.0 explicit unstable v1 public schema; schema inventory review only, not a new full behavioral audit",
+  "sdkVersion": "2.4.0",
+  "sdkRelease": "https://github.com/agentclientprotocol/typescript-sdk/releases/tag/v2.4.0",
   "previousRegistryMetadata": {
     "checkedAt": "2026-09-26T03:35:12.488331+00:00",
     "url": "https://registry.npmjs.org/@agentclientprotocol/sdk/1.5.0",
@@ -15,11 +15,12 @@
     "tarball": "https://registry.npmjs.org/@agentclientprotocol/sdk/-/sdk-1.5.0.tgz"
   },
   "schemaPath": "@agentclientprotocol/sdk/schema/v1/schema.unstable.json",
-  "schemaSha256": "97ba7e979ceca18e24f5e47cf2f38adfe28e03de268a0f22c124ab4c5660b7bd",
-  "methodCount": 30,
+  "schemaSha256": "ce7881d10c854bcac4f0e7d3a9ce4fb0f612ec0a09e64b572940beec4668c189",
+  "methodCount": 38,
   "nonExperimentalMethodCount": 25,
   "verificationSdkVersion": "1.5.0",
   "notes": [
+    "2026-12-03: Reviewed the SDK 2.4.0 v1 schema inventory. New unstable auth/status, session management and proxy methods are outside the advertised profile.",
     "2026-11-02：仅更新 SDK 2.0.2 所选 v1 unstable schema 的清单与哈希；移除该入口不再发布的 12 个 NES／MCP connect/disconnect 方法，保留其余 30 个方法的原处置；mcp/message 必填字段同步为 serverId、requestId、method，仍不宣告该实验能力。",
     "下方 verification、initialVerification、gapFixVerification 及历史说明均属于 SDK 1.5.0；本次未重跑 PostgreSQL 审计或 Docker/system，不作为 SDK 2.0.2 的业务通过证据。",
     "SDK 2.0.2 的 v1 unstable SessionUpdate 新增 notice、compaction_update、compaction_summary_chunk；三者仅在客户端宣告对应能力后适用。",
@@ -610,6 +611,119 @@
       ],
       "tests": ["tests/integration/agent-acp-service/audit/acp-v1-sdk.audit.ts"],
       "findings": []
+    },
+    {
+      "method": "auth/status",
+      "receiver": "agent",
+      "schemas": ["AuthStatusResponse", "AuthStatusRequest"],
+      "requiredFields": {
+        "AuthStatusRequest": []
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "session/archive",
+      "receiver": "agent",
+      "schemas": ["ArchiveSessionResponse", "ArchiveSessionRequest"],
+      "requiredFields": {
+        "ArchiveSessionRequest": ["sessionId"]
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "session/unarchive",
+      "receiver": "agent",
+      "schemas": ["UnarchiveSessionResponse", "UnarchiveSessionRequest"],
+      "requiredFields": {
+        "UnarchiveSessionRequest": ["sessionId"]
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "session/status",
+      "receiver": "agent",
+      "schemas": ["SessionStatusResponse", "SessionStatusRequest"],
+      "requiredFields": {
+        "SessionStatusRequest": ["sessionId"]
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "session/set_title",
+      "receiver": "agent",
+      "schemas": ["SetSessionTitleResponse", "SetSessionTitleRequest"],
+      "requiredFields": {
+        "SetSessionTitleRequest": ["sessionId", "title"]
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "auth/status_update",
+      "receiver": "client",
+      "schemas": ["AuthStatusUpdateNotification"],
+      "requiredFields": {
+        "AuthStatusUpdateNotification": ["state"]
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "proxy/initialize",
+      "receiver": "proxy",
+      "schemas": ["InitializeProxyRequest", "InitializeProxyResponse"],
+      "requiredFields": {
+        "InitializeProxyRequest": []
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
+    },
+    {
+      "method": "proxy/successor",
+      "receiver": "proxy",
+      "schemas": ["ProxySuccessorRequest", "ProxySuccessorResponse", "ProxySuccessorNotification"],
+      "requiredFields": {
+        "ProxySuccessorRequest": ["method"],
+        "ProxySuccessorNotification": ["method"]
+      },
+      "stability": "experimental",
+      "requirement": "SDK 2.4 unstable method outside the advertised ACP profile.",
+      "coverage": "awaiting-stability",
+      "implementation": [],
+      "tests": [],
+      "findings": ["PROFILE-01"]
     }
   ],
   "verification": {

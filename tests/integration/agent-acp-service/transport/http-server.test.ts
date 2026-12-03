@@ -144,7 +144,7 @@ describe("AgentAcpHttpServer", () => {
     }
     const client = acpV2.client();
     const connection = client.connect(
-      createWebSocketStream<acpV2.AnyWireMessage>(
+      createWebSocketStream<acpV2.AnyMessage>(
         `ws://127.0.0.1:${address.port}/v2/acp`,
         {
           WebSocket,
