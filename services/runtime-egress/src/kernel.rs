@@ -429,7 +429,8 @@ mod platform {
                 io::Error::last_os_error()
             )));
         }
-        AsyncFd::new(device)
+        // SAFETY: AsyncFd owns this File and its stable descriptor until deregistration.
+        unsafe { AsyncFd::register(device) }
             .map(TunDevice)
             .map_err(|error| KernelError::Tun(format!("register TUN {name}: {error}")))
     }

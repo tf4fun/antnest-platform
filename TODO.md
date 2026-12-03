@@ -1,5 +1,7 @@
 # Antnest Platform 全局 TODO
 
+- **2026-12-03 Dependabot 批次**：合并验证 #631、#633–#658 的依赖更新及对应消费者适配。Go 下游模块使用仓库指定工具链重新 tidy；Tokio 保持 TUN/pipe 的所有权与注册顺序，JSON Schema 继续按原 URI 注册实际契约。#632 涉及 ACP SDK 协议与 MCP peer 迁移，单独评估。
+
 - **main system E2E 回修（2026-11-10，用户明确指派）**：main `f76c4f77` 的 run `42751140237` 中 19/20 分组通过，仅 Service authentication 的 `auth-acp` 失败，其余七个鉴权场景通过。冻结镜像诊断 `42766020821` 证明原鉴权 SDK 回归通过，后续 Runtime 信息探针拒绝新增 `antnest.result` 兼容字段；继续执行工具探针另发现 call oracle 遗漏 `execution.revision`。同步 outcome／execution 双发字段，新增快速门禁直接对照 ACP 真实 normalizer 和发布 registry；两类遗漏均先 RED 后 GREEN，11 项快速契约通过，真实信息读取的五种结果及 20 个诊断反例通过。按既定策略将三个镜像探针的 Span 检查限于 warning 边界，原始发现留在私有进程日志；凭据泄漏在边界外优先检查，协议／业务／实际清理保持独立阻断。精确候选远程 Repository／Integration 及相关 system 场景待验证，不把局部结果作为完整 main 发布能力。
 
 - **#69 Console 上传转发优化（2026-11-10，用户要求优化误报成因）**：独立 Console 前置批次基于 main d4e05333，保留 #617–#628 的服务所有权顺序。multipart artifact 使用标准 io.Copy 从 bytes.Reader 完整转发，沿用 mime/multipart 编码、metadata、boundary、文件名、8 MiB admission、受信 actor 与稳定请求 ID。扩展原真实 handler 测试校验包含 NUL／非 UTF-8／CRLF／HTML 元字符的二进制原样到达上游，重构前后均通过；不声称新增行为 RED。完整 PR 准入交远程；另在原共享基础＋此改动的源码上执行完整 Go CodeQL，独立诊断只保留本地 SARIF，不上传或修改安全告警、不排除规则。诊断证明目标消歧前不认定旧 #58 已解决，不合并／关闭 issue；独立 system E2E 不在本批执行。

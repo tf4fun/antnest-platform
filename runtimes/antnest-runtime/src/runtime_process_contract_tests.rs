@@ -89,7 +89,7 @@ fn network_transport_is_registered_before_the_service_can_be_ready() {
         .0;
 
     assert!(
-        connect.contains("AsyncFd::new"),
+        connect.contains("AsyncFd::register"),
         "TUN reactor registration must be part of transport construction"
     );
 }
