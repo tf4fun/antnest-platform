@@ -1,5 +1,5 @@
 {
-  "sdkVersion": "2.0.2",
+  "sdkVersion": "2.4.0",
   "exports": {
     ".": {
       "types": "./dist/v1/stable/acp.d.ts",
@@ -46,6 +46,16 @@
       "import": "./dist/transports/node-adapter.js",
       "default": "./dist/transports/node-adapter.js"
     },
+    "./experimental/mcp-http": {
+      "types": "./dist/mcp/http.d.ts",
+      "import": "./dist/mcp/http.js",
+      "default": "./dist/mcp/http.js"
+    },
+    "./experimental/mcp-server": {
+      "types": "./dist/mcp/mcp-server.d.ts",
+      "import": "./dist/mcp/mcp-server.js",
+      "default": "./dist/mcp/mcp-server.js"
+    },
     "./schema/v1/schema.json": "./schema/v1/schema.json",
     "./schema/v1/schema.unstable.json": "./schema/v1/schema.unstable.json",
     "./schema/v2/schema.json": "./schema/v2/schema.json",
@@ -89,18 +99,32 @@
       "DEFAULT_MAX_MESSAGE_BYTES",
       "ElicitationPropertySchema",
       "IdleStateUpdate",
+      "MCP_MESSAGE_METHOD",
+      "MCP_META_CLIENT_CAPABILITIES",
+      "MCP_META_CLIENT_INFO",
+      "MCP_META_PROTOCOL_VERSION",
+      "MCP_PROTOCOL_VERSION",
+      "McpBindingErrorCode",
+      "McpOverAcpCaller",
+      "McpOverAcpProvider",
+      "McpProtocolError",
+      "McpServerRegistration",
       "MessageTooLargeError",
       "MultiSelectItems",
       "PROTOCOL_METHODS",
       "PROTOCOL_VERSION",
+      "PROXY_METHODS",
       "RequestError",
       "SessionBuilder",
       "StateUpdate",
       "TerminalHandle",
       "agent",
       "client",
+      "isMcpServerAcp",
       "methods",
-      "ndJsonStream"
+      "ndJsonStream",
+      "parseMcpOutcome",
+      "withMcpRequestMeta"
     ],
     "v2": [
       "AGENT_METHODS",
@@ -109,7 +133,9 @@
       "AgentContext",
       "AgentProtocolRouter",
       "AuthMethod",
+      "AvailableCommand",
       "AvailableCommandInput",
+      "BackgroundWork",
       "CLIENT_METHODS",
       "ClientApp",
       "ClientContext",
@@ -138,8 +164,7 @@
       "ToolCallContent",
       "agent",
       "agentProtocolRouter",
-      "batchNotification",
-      "batchRequest",
+      "assertSupportedMcpServers",
       "client",
       "methods",
       "ndJsonStream"
@@ -151,7 +176,9 @@
       "AgentContext",
       "AgentProtocolRouter",
       "AuthMethod",
+      "AvailableCommand",
       "AvailableCommandInput",
+      "BackgroundWork",
       "CLIENT_METHODS",
       "ClientApp",
       "ClientContext",
@@ -162,11 +189,22 @@
       "DiffChange",
       "ElicitationPropertySchema",
       "IdleStateUpdate",
+      "MCP_MESSAGE_METHOD",
+      "MCP_META_CLIENT_CAPABILITIES",
+      "MCP_META_CLIENT_INFO",
+      "MCP_META_PROTOCOL_VERSION",
+      "MCP_PROTOCOL_VERSION",
+      "McpBindingErrorCode",
+      "McpOverAcpCaller",
+      "McpOverAcpProvider",
+      "McpProtocolError",
       "McpServer",
+      "McpServerRegistration",
       "MessageTooLargeError",
       "MultiSelectItems",
       "PROTOCOL_METHODS",
       "PROTOCOL_VERSION",
+      "PROXY_METHODS",
       "PlanUpdateContent",
       "ReplayFrom",
       "RequestError",
@@ -180,11 +218,13 @@
       "ToolCallContent",
       "agent",
       "agentProtocolRouter",
-      "batchNotification",
-      "batchRequest",
+      "assertSupportedMcpServers",
       "client",
+      "isMcpServerAcp",
       "methods",
-      "ndJsonStream"
+      "ndJsonStream",
+      "parseMcpOutcome",
+      "withMcpRequestMeta"
     ],
     "http-client": [
       "DEFAULT_MAX_MESSAGE_BYTES",
@@ -207,7 +247,7 @@
     ]
   },
   "schemaSha256": {
-    "v1": "97ba7e979ceca18e24f5e47cf2f38adfe28e03de268a0f22c124ab4c5660b7bd",
-    "v2": "42cfef92addff96a7cbf01272eedcbfb20b2642ef0bd17a33d229384cf0b41e5"
+    "v1": "ce7881d10c854bcac4f0e7d3a9ce4fb0f612ec0a09e64b572940beec4668c189",
+    "v2": "49e10f8c1935854363ed5b176cc6560d856642ba5020c97d264d34de4b6f1b31"
   }
 }

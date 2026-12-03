@@ -366,7 +366,11 @@ describe("ACP v2 agent mapping", () => {
       Array.from({ length: 3 }, () => ({
         sessionUpdate: "available_commands_update",
         availableCommands: [
-          { name: "help", description: "Show available commands (also /帮助)" },
+          {
+            type: "command",
+            name: "help",
+            description: "Show available commands (also /帮助)",
+          },
         ],
       })),
     );
@@ -398,20 +402,17 @@ describe("ACP v2 agent mapping", () => {
       application: createApplication({ createSession }),
     });
     await acp.client().connectWith(initializedAgent, async (context) => {
-      await context.request(acp.methods.agent.initialize, {
-        protocolVersion: acp.PROTOCOL_VERSION,
-        info: { name: "test-client", version: "1.0.0" },
-      });
-      let duplicateError: unknown;
-      try {
-        void context.request(acp.methods.agent.initialize, {
+      const initialize = () =>
+        context.request(acp.methods.agent.initialize, {
           protocolVersion: acp.PROTOCOL_VERSION,
           info: { name: "test-client", version: "1.0.0" },
         });
-      } catch (error) {
-        duplicateError = error;
-      }
-      expect(duplicateError).toMatchObject({ code: -32600 });
+      const initial = await initialize();
+      await expect(initialize()).resolves.toEqual(initial);
+      await context.request(acp.methods.agent.session.list, {});
+      await expect(Promise.resolve().then(initialize)).rejects.toMatchObject({
+        code: -32600,
+      });
     });
   });
 
@@ -557,7 +558,11 @@ describe("ACP v2 agent mapping", () => {
       {
         sessionUpdate: "available_commands_update",
         availableCommands: [
-          { name: "help", description: "Show available commands (also /帮助)" },
+          {
+            type: "command",
+            name: "help",
+            description: "Show available commands (also /帮助)",
+          },
         ],
       },
       {
@@ -1043,7 +1048,11 @@ describe("ACP v2 agent mapping", () => {
       {
         sessionUpdate: "available_commands_update",
         availableCommands: [
-          { name: "help", description: "Show available commands (also /帮助)" },
+          {
+            type: "command",
+            name: "help",
+            description: "Show available commands (also /帮助)",
+          },
         ],
       },
     ]);

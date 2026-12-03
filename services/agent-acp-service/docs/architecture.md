@@ -310,7 +310,7 @@ drift an Antnest responsibility. TypeScript is confined to this service
 boundary and does not leak into internal RPC schemas.
 
 Each endpoint feeds the matching official SDK surface: the stable package root
-for v1 and the batch-capable experimental `WireStream` for v2. ACP success
+for v1 and the experimental `Stream` for v2. ACP success
 shapes are not extended outside their standard schema; optional Antnest
 extensions such as `antnest.dev/bridge` and `antnest.dev/skill-commands` use
 SDK-supported `_meta`.
@@ -318,7 +318,12 @@ SDK-supported `_meta`.
 Both endpoints accept WebSocket. `/v1/acp` also accepts the official SDK's
 Streamable HTTP transport; its [contract](http-transport.md) defines transport
 ownership and cleanup. `/v1/acp` carries individual stable v1 JSON-RPC messages;
-`/v2/acp` carries the v2 `WireStream` over WebSocket, including batches.
+`/v2/acp` accepts one JSON-RPC message per WebSocket frame. Starting with SDK
+2.4, any array receives a single error response with code `-32600` and
+`id: null`. The server executes none of its entries and keeps the connection open.
+Clients upgrading from SDK 2.0 should send `initialize` as its own frame and
+wait for its response. Then send each request or notification in a separate
+frame and match each response to its request ID. Notifications omit the ID.
 The unversioned `/acp` is absent. Version-specific transport code maps wire
 requests and updates only; authorization, persistence, Run admission, model
 execution, and Tool execution remain shared application behavior.

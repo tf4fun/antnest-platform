@@ -23,8 +23,8 @@ export function createAcpV1WebSocketStream(
 export function createAcpV2WebSocketWireStream(
   socket: JsonSocket,
   authorized = () => true,
-): acpV2.WireStream {
-  return createWebSocketJsonStream<acpV2.AnyWireMessage>(socket, authorized);
+): acpV2.Stream {
+  return createWebSocketJsonStream<acpV2.AnyMessage>(socket, authorized);
 }
 
 function createWebSocketJsonStream<Message>(

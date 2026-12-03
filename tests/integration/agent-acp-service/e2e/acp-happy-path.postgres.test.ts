@@ -85,7 +85,7 @@ describe.skipIf(databaseUrl === undefined)("Agent ACP happy path", () => {
         }
       });
     const connection = client.connect(
-      createWebSocketStream<acp.AnyWireMessage>(`${url}/v2/acp`, {
+      createWebSocketStream<acp.AnyMessage>(`${url}/v2/acp`, {
         WebSocket,
         headers: identityHeaders(),
       }),

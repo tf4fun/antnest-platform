@@ -70,7 +70,10 @@ export function createAcpV2Agent({
       sessionId,
       update: {
         sessionUpdate: "available_commands_update",
-        availableCommands: availableCommands(),
+        availableCommands: availableCommands().map((command) => ({
+          ...command,
+          type: "command" as const,
+        })),
       },
     });
     return result;
