@@ -81,7 +81,11 @@ describe.skipIf(databaseUrl === undefined)(
         expect(catalogs(client)).toHaveLength(1);
         const update = catalogs(client)[0]?.params?.update;
         expect(update?.availableCommands).toEqual([
-          { name: "help", description: "Show available commands (also /帮助)" },
+          {
+            ...(version === 2 ? { type: "command" } : {}),
+            name: "help",
+            description: "Show available commands (also /帮助)",
+          },
         ]);
         const validate = validators[version - 1]!;
         expect(validate(update), JSON.stringify(validate.errors)).toBe(true);
