@@ -5,7 +5,7 @@ go 1.27.0
 toolchain go1.27.1
 
 require (
-	github.com/jackc/pgx/v5 v5.12.0
+	github.com/jackc/pgx/v5 v5.13.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/tf4fun/antnest-platform/libs/go/telemetry v0.0.0
 	github.com/tf4fun/antnest-platform/modules/service-authentication v0.0.0
