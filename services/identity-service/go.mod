@@ -9,7 +9,7 @@ require (
 	github.com/dlclark/regexp2 v1.11.0
 	github.com/exaring/otelpgx v0.13.0
 	github.com/go-jose/go-jose/v4 v4.1.8
-	github.com/jackc/pgx/v5 v5.12.0
+	github.com/jackc/pgx/v5 v5.13.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/tf4fun/antnest-platform/libs/go/telemetry v0.0.0
 	github.com/tf4fun/antnest-platform/modules/secret-encryption v0.0.0
